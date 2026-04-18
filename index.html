@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lauren Westgarth · Personal Health</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#07060b;--s1:#0f0c14;--s2:#141019;--s3:#1c1725;
+  --bd:#251c30;--bd2:#332548;
+  --rose:#c97090;--teal:#4dc9a8;--gold:#c9a043;--red:#c96060;
+  --amb:#d4853a;--blue:#5fa0d4;--pur:#9a72d4;
+  --tx:#c4bcd0;--txd:#5a4d70;--txb:#ede8f4;
+  --ff:'Cormorant Garamond',Georgia,serif;
+  --fm:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--fm);font-size:12px;line-height:1.75;-webkit-font-smoothing:antialiased}
+header{padding:20px 30px 14px;border-bottom:1px solid var(--bd);background:var(--s1)}
+.h-name{font-family:var(--ff);font-size:24px;font-weight:700;color:var(--txb);line-height:1}
+.h-name em{color:var(--rose);font-style:italic}
+.h-sub{font-size:9px;letter-spacing:.14em;color:var(--txd);margin-top:3px;text-transform:uppercase}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.h-date{font-size:9px;color:var(--txd);letter-spacing:.06em}
+.h-badges{display:flex;flex-wrap:wrap;gap:5px}
+.badge{font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border:1px solid;white-space:nowrap}
+.bd-r{color:var(--red);border-color:rgba(201,96,96,.4);background:rgba(201,96,96,.06)}
+.bd-g{color:var(--gold);border-color:rgba(201,160,67,.4);background:rgba(201,160,67,.06)}
+.bd-ro{color:var(--rose);border-color:rgba(201,112,144,.4);background:rgba(201,112,144,.06)}
+.bd-t{color:var(--teal);border-color:rgba(77,201,168,.4);background:rgba(77,201,168,.06)}
+.bd-b{color:var(--blue);border-color:rgba(95,160,212,.4);background:rgba(95,160,212,.06)}
+.tab-nav{display:flex;overflow-x:auto;background:var(--s1);border-bottom:1px solid var(--bd);padding:0 30px;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--txd);cursor:pointer;font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:11px 13px;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab-btn:hover{color:var(--rose)}
+.tab-btn.on{color:var(--rose);border-bottom-color:var(--rose)}
+.tab-panel{display:none;padding:22px 30px;max-width:940px}
+.tab-panel.on{display:block}
+.sh{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid var(--bd)}
+.sh:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.bn{border-left:3px solid;padding:11px 15px;margin-bottom:13px;font-size:11px;line-height:1.75}
+.bn strong{display:block;margin-bottom:3px}
+.bn-ro{border-color:var(--rose);background:rgba(201,112,144,.06)}.bn-ro strong{color:var(--rose)}
+.bn-g{border-color:var(--gold);background:rgba(201,160,67,.06)}.bn-g strong{color:var(--gold)}
+.bn-t{border-color:var(--teal);background:rgba(77,201,168,.06)}.bn-t strong{color:var(--teal)}
+.bn-r{border-color:var(--red);background:rgba(201,96,96,.06)}.bn-r strong{color:var(--red)}
+/* SUPPLEMENTS */
+.t-block{margin-bottom:13px}
+.t-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.t-lbl::after{content:'';flex:1;height:1px;background:var(--bd)}
+.s-list{background:var(--s1);border:1px solid var(--bd)}
+.s-row{display:flex;align-items:center;gap:9px;padding:7px 11px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s;user-select:none}
+.s-row:last-child{border-bottom:none}
+.s-row:hover{background:var(--s2)}
+.s-chk{width:14px;height:14px;border:1.5px solid var(--bd2);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .12s}
+.s-row.done .s-chk{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.s-name{flex:1;font-size:11.5px;color:var(--txb)}
+.s-dose{font-size:10px;color:var(--txd);margin-right:4px}
+.stag{font-size:8px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border:1px solid;flex-shrink:0}
+.st-t{color:var(--teal);border-color:rgba(77,201,168,.4)}
+.st-g{color:var(--gold);border-color:rgba(201,160,67,.4)}
+.st-r{color:var(--red);border-color:rgba(201,96,96,.4)}
+.st-ro{color:var(--rose);border-color:rgba(201,112,144,.3)}
+/* SYMPTOMS */
+.sym-item{background:var(--s1);border:1px solid var(--bd);padding:11px 13px}
+.sym-lbl{font-size:11px;font-weight:500;color:var(--txb);margin-bottom:1px}
+.sym-desc{font-size:9px;color:var(--txd);margin-bottom:7px}
+.sym-row{display:flex;align-items:center;gap:8px}
+.sym-val{font-size:20px;font-family:var(--ff);font-weight:700;color:var(--rose);min-width:20px;text-align:center;line-height:1}
+input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:var(--bd2);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--rose);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--rose);border:none;cursor:pointer}
+/* HABITS */
+.hab-row{display:flex;align-items:center;gap:8px;padding:7px 11px;background:var(--s1);border:1px solid var(--bd);cursor:pointer;transition:background .12s;user-select:none}
+.hab-row:hover{background:var(--s2)}
+.hab-chk{width:14px;height:14px;border:1.5px solid var(--bd2);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .12s}
+.hab-row.done .hab-chk{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.hab-lbl{font-size:11.5px;color:var(--tx)}
+/* INPUTS / BTNS */
+textarea,select{width:100%;background:var(--s1);border:1px solid var(--bd);color:var(--tx);font-family:var(--fm);font-size:11px;padding:9px;resize:vertical;min-height:54px;transition:border-color .2s;appearance:none}
+textarea::placeholder{color:var(--txd)}
+textarea:focus,select:focus{outline:none;border-color:var(--bd2)}
+select{min-height:auto;padding:7px 9px;cursor:pointer}
+select option{background:var(--s2)}
+.btn-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--fm);font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border:1px solid;cursor:pointer;background:none;transition:all .18s;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-t{color:var(--teal);border-color:rgba(77,201,168,.4)}.btn-t:hover:not(:disabled){background:rgba(77,201,168,.08)}
+.btn-ro{color:var(--rose);border-color:rgba(201,112,144,.4)}.btn-ro:hover:not(:disabled){background:rgba(201,112,144,.08)}
+.btn-g{color:var(--gold);border-color:rgba(201,160,67,.4)}.btn-g:hover:not(:disabled){background:rgba(201,160,67,.08)}
+.btn-r{color:var(--red);border-color:rgba(201,96,96,.4)}.btn-r:hover:not(:disabled){background:rgba(201,96,96,.08)}
+.btn-sm{padding:5px 10px;font-size:8px}
+.save-ok{font-size:10px;color:var(--teal);opacity:0;transition:opacity .4s}
+/* LABS */
+.mpills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.mp{background:var(--s2);border:1px solid var(--bd);color:var(--txd);font-size:8px;letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:4px}
+.mp:hover{border-color:var(--bd2);color:var(--tx)}
+.mp.on{color:var(--rose);border-color:rgba(201,112,144,.5);background:rgba(201,112,144,.05)}
+.pdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.pd-r{background:var(--red)}.pd-g{background:var(--gold)}.pd-t{background:var(--teal)}.pd-ro{background:var(--rose)}
+.chart-wrap{background:var(--s1);border:1px solid var(--bd);padding:14px 16px;position:relative;height:280px;margin-bottom:11px}
+.chart-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.chart-title-el{font-family:var(--ff);font-size:17px;font-weight:600;color:var(--txb)}
+.chart-unit-el{font-size:9px;color:var(--txd);letter-spacing:.08em}
+.gene-card{border-left:3px solid var(--rose);background:var(--s2);padding:12px 15px;margin-bottom:11px}
+.gene-card-title{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:5px}
+.gene-card-body{font-size:11px;color:var(--tx);line-height:1.75}
+.gene-target{color:var(--gold);margin-top:5px;font-size:10px}
+.add-form{background:var(--s2);border:1px solid var(--bd);padding:13px 15px;margin-bottom:11px;display:none}
+.add-form.vis{display:block}
+.form-row{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}
+.form-field{display:flex;flex-direction:column;gap:3px}
+.form-lbl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--txd)}
+input[type=text],input[type=number],input[type=date]{background:var(--s1);border:1px solid var(--bd);color:var(--tx);font-family:var(--fm);font-size:11px;padding:6px 9px;width:130px;transition:border-color .2s}
+input:focus{outline:none;border-color:var(--bd2)}
+.nt-wrap{background:var(--s2);border:1px solid var(--bd);padding:13px 15px;margin-top:16px}
+.nt-title{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
+.t-item{background:var(--s3);padding:8px 11px;border-left:2px solid var(--gold)}
+.t-name{font-size:11px;font-weight:500;color:var(--gold);margin-bottom:1px}
+.t-reason{font-size:10px;color:var(--txd)}
+/* PROTOCOL */
+.ph-group{margin-bottom:20px}
+.ph-hdr{display:flex;align-items:center;gap:11px;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--bd)}
+.ph-num{font-family:var(--ff);font-size:34px;font-weight:700;line-height:1}
+.pn0{color:var(--teal)}.pn1{color:var(--rose)}.pn2{color:var(--gold)}
+.ph-title{font-family:var(--ff);font-size:15px;font-weight:600;color:var(--txb)}
+.ph-when{font-size:9px;color:var(--txd);letter-spacing:.07em;margin-top:1px}
+.pc{background:var(--s1);border:1px solid var(--bd);padding:12px 14px;margin-bottom:6px;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.pc-good::before{background:var(--teal)}.pc-adj::before{background:var(--gold)}
+.pc-miss::before{background:var(--red)}.pc-p2::before{background:rgba(201,112,144,.4)}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px;margin-bottom:2px}
+.pc-name{font-size:12px;font-weight:500;color:var(--txb)}
+.pc-stat{font-size:8px;letter-spacing:.07em;text-transform:uppercase;padding:1px 6px;border:1px solid}
+.ps-good{color:var(--teal);border-color:rgba(77,201,168,.3)}
+.ps-adj{color:var(--gold);border-color:rgba(201,160,67,.3)}
+.ps-miss{color:var(--red);border-color:rgba(201,96,96,.3)}
+.ps-p2{color:var(--rose);border-color:rgba(201,112,144,.3)}
+.pc-dose{font-size:10px;color:var(--gold);margin-bottom:2px}
+.pc-tm{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--txd);margin-bottom:4px}
+.pc-note{font-size:11px;color:var(--tx);line-height:1.62}
+.ts-block{background:var(--s2);border:1px solid var(--bd);padding:14px 16px;margin-top:6px}
+.ts-title{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:10px}
+.ts-row{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.ts-row:last-child{border-bottom:none}
+.ts-time{font-size:11px;font-weight:500;color:var(--gold);min-width:95px;flex-shrink:0}
+.ts-items{font-size:11px;color:var(--tx);line-height:1.65}
+.ts-miss{color:var(--red)}.ts-ok{color:var(--teal)}.ts-p2{color:var(--txd)}
+/* CYCLE */
+.cycle-banner{padding:14px 16px;border:1px solid var(--bd);margin-bottom:14px;font-size:12px;text-align:center}
+.cb-active{border-color:rgba(201,112,144,.5);background:rgba(201,112,144,.07);color:var(--rose)}
+.cb-between{border-color:rgba(77,201,168,.4);background:rgba(77,201,168,.05);color:var(--teal)}
+.cb-none{border-color:var(--bd);color:var(--txd)}
+.cycle-banner .phase-name{font-family:var(--ff);font-size:22px;display:block;margin-bottom:3px}
+.cycle-banner .phase-detail{font-size:10px;letter-spacing:.08em;opacity:.8}
+.flow-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.flow-lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--txd)}
+.flow-btn{background:var(--s2);border:1px solid var(--bd);color:var(--txd);font-family:var(--fm);font-size:9px;letter-spacing:.08em;padding:5px 11px;cursor:pointer;transition:all .15s}
+.flow-btn.sel{border-color:var(--rose);color:var(--rose);background:rgba(201,112,144,.08)}
+.bd-form{background:var(--s2);border:1px solid var(--bd);padding:13px 15px;margin-top:12px;display:none}
+.bd-form.vis{display:block}
+.bd-form-title{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.bd-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.bd-field{display:flex;flex-direction:column;gap:3px}
+.bd-lbl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--txd)}
+.bd-hint{font-size:9px;color:var(--txd);margin-top:6px;line-height:1.6}
+.cycle-cal-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:14px}
+.cday{aspect-ratio:1;border-radius:2px;display:flex;align-items:center;justify-content:center;position:relative;font-size:7px;color:var(--txd);background:var(--s2)}
+.cday-p{background:rgba(201,112,144,.4);color:var(--rose)}
+.cday-spot{background:rgba(201,112,144,.15);color:var(--rose)}
+.cday-today{outline:1.5px solid var(--rose);outline-offset:1px}
+.cday-monthstart::after{content:attr(data-mon);position:absolute;top:-13px;left:0;font-size:7px;color:var(--txd);white-space:nowrap;letter-spacing:.04em}
+.cycle-stats-row{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+.cstat{background:var(--s1);border:1px solid var(--bd);padding:12px 16px;text-align:center;min-width:80px}
+.cstat-num{font-family:var(--ff);font-size:32px;font-weight:700;color:var(--gold);line-height:1}
+.cstat-lbl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--txd);margin-top:3px}
+.phase-guide{background:var(--s2);border:1px solid var(--bd);padding:13px 15px;margin-bottom:13px}
+.pg-title{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:9px}
+.pg-row{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.pg-row:last-child{border-bottom:none}
+.pg-phase{font-size:10px;font-weight:500;color:var(--gold);min-width:90px;flex-shrink:0;padding-top:1px}
+.pg-desc{font-size:10px;color:var(--tx);line-height:1.65}
+/* FOOD TRACKER */
+.nc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.nc-pill{background:var(--s2);border:1px solid var(--bd);padding:8px 10px;transition:all .2s;border-radius:2px}
+.nc-pill.nc-on{border-color:rgba(77,201,168,.5);background:rgba(77,201,168,.06)}
+.nc-lbl{font-size:11px;font-weight:500;color:var(--txd);margin-bottom:2px;transition:color .2s}
+.nc-pill.nc-on .nc-lbl{color:var(--teal)}
+.nc-gene{font-size:8px;color:var(--txd);letter-spacing:.04em;line-height:1.4}
+.f-list-wrap{border:1px solid var(--bd);margin-bottom:2px}
+.f-row{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--s1);border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s;user-select:none}
+.f-row:last-child{border-bottom:none}
+.f-row:hover{background:var(--s2)}
+.f-row.done{background:rgba(77,201,168,.04)}
+.f-chk{width:14px;height:14px;border:1.5px solid var(--bd2);border-radius:2px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .12s}
+.f-row.done .f-chk{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.f-body{flex:1;min-width:0}
+.f-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.f-name{font-size:11.5px;color:var(--txb);font-weight:500}
+.f-qty{font-size:10px;color:var(--txd)}
+.f-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.f-freq{font-size:8px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border:1px solid var(--bd2);color:var(--txd);flex-shrink:0}
+.f-nut{font-size:8px;padding:1px 5px;background:var(--s3);color:var(--teal)}
+.f-nut-r{font-size:8px;padding:1px 5px;background:var(--s3);color:var(--rose)}
+.f-nut-g{font-size:8px;padding:1px 5px;background:var(--s3);color:var(--gold)}
+.f-note{font-size:10px;color:var(--txd);line-height:1.55}
+/* HISTORY */
+.s-strip{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.scard{background:var(--s1);border:1px solid var(--bd);padding:12px 16px;text-align:center;min-width:78px}
+.scard-num{font-family:var(--ff);font-size:34px;font-weight:700;color:var(--gold);line-height:1}
+.scard-lbl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--txd);margin-top:3px}
+.cal-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-width:300px;margin-bottom:2px}
+.cal-label{font-size:8px;color:var(--txd);text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-width:300px;margin-bottom:16px}
+.cal-day{aspect-ratio:1;background:var(--s2);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--txd)}
+.cal-day.has-log{background:rgba(201,112,144,.35);color:var(--rose)}
+.cal-day.cal-today{outline:1.5px solid var(--rose);outline-offset:1px}
+.prog-wrap{background:var(--s1);border:1px solid var(--bd);padding:13px 15px;height:190px;margin-bottom:13px}
+.log-entry{background:var(--s1);border:1px solid var(--bd);padding:11px 13px;margin-bottom:7px}
+.le-date{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--txd);margin-bottom:5px}
+.le-row{display:flex;flex-wrap:wrap;gap:9px;font-size:10.5px}
+.le-sym{color:var(--rose)}.le-hab{color:var(--teal)}.le-food{color:var(--gold)}
+.le-notes{font-size:10px;color:var(--txd);font-style:italic;margin-top:3px}
+.empty-state{color:var(--txd);font-size:11px;padding:16px 0;line-height:1.75}
+@media(max-width:620px){
+  header,.tab-panel{padding:13px 14px}
+  .tab-nav{padding:0 10px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .nc-grid{grid-template-columns:repeat(2,1fr)}
+  .cycle-cal-grid{grid-template-columns:repeat(9,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-top">
+    <div>
+      <div class="h-name">Lauren <em>Westgarth</em></div>
+      <div class="h-sub">DOB 14-Sep-1985 · 40F · Perimenopause Transition · Dr Kellie-Maree Courtney</div>
+    </div>
+    <div class="h-date" id="hdr-date"></div>
+  </div>
+  <div class="h-badges">
+    <span class="badge bd-r">⚑ Ferritin 25 — Below Range</span>
+    <span class="badge bd-ro">● FSH 22.3 — Perimenopause</span>
+    <span class="badge bd-g">↑ Glucose 5.2 — Trending</span>
+    <span class="badge bd-g">▽ eGFR 79 — Declined</span>
+    <span class="badge bd-t">✓ Lipids Excellent</span>
+    <span class="badge bd-t">✓ Thyroid Normal 1.7</span>
+    <span class="badge bd-b">COMT AA Slow · MTHFR C677T het</span>
+    <span id="sync-status" style="font-size:8px;letter-spacing:.08em;margin-left:4px"></span>
+  </div>
+</header>
+
+<div id="loading-overlay" style="position:fixed;inset:0;background:#07060b;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px">
+  <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:#ede8f0">Lauren <em style="color:#c97090;font-style:italic">Westgarth</em></div>
+  <div style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#5a4d70">Connecting to cloud</div>
+  <div id="load-dot" style="color:#c97090;font-size:18px;letter-spacing:6px">···</div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn on" onclick="switchTab('today',this)">Today</button>
+  <button class="tab-btn" onclick="switchTab('labs',this)">Lab Results</button>
+  <button class="tab-btn" onclick="switchTab('protocol',this)">Protocol</button>
+  <button class="tab-btn" onclick="switchTab('cycle',this)">Cycle</button>
+  <button class="tab-btn" onclick="switchTab('food',this)">Food</button>
+  <button class="tab-btn" onclick="switchTab('history',this)">History</button>
+</div>
+
+<!-- TODAY -->
+<div id="tab-today" class="tab-panel on">
+  <div class="sh" id="today-sh">Daily Check-in</div>
+  <div class="bn bn-ro" style="margin-bottom:16px">
+    <strong>COMT AA (Slow) — Key daily reminders</strong>
+    Iron on empty stomach — must be 2+ hours before zinc at lunch. Magnesium 300mg at bedtime is your COMT cofactor. Breakfast is the biggest supplement window now: D3 · K2 · Omega-3 · Folinic acid · B2 R5P · Boron all together with fat. If anxiety or mood is amplified, this is COMT slow reacting to perimenopausal estrogen fluctuation.
+  </div>
+  <div id="supp-section"></div>
+  <div class="sh">Symptoms Today</div>
+  <div class="g2" id="sym-grid" style="margin-bottom:16px"></div>
+  <div class="sh">Habits &amp; Behaviours</div>
+  <div class="g2" id="hab-grid" style="margin-bottom:16px"></div>
+  <div class="sh">Notes</div>
+  <textarea id="notes-ta" rows="3" placeholder="How are you feeling? Any observations worth logging..."></textarea>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn btn-t" onclick="saveDay()">Save Today</button>
+    <span class="save-ok" id="save-ok">✓ Saved</span>
+  </div>
+</div>
+
+<!-- LABS -->
+<div id="tab-labs" class="tab-panel">
+  <div class="sh">Blood Work — Clinpath Laboratories · March 2026</div>
+  <div class="mpills" id="mpills"></div>
+  <div class="chart-wrap">
+    <div class="chart-meta">
+      <span class="chart-title-el" id="ct">Ferritin</span>
+      <span class="chart-unit-el" id="cu">ug/L</span>
+    </div>
+    <canvas id="lab-chart" role="img" aria-label="Blood work trend chart">Blood work data</canvas>
+  </div>
+  <div id="gene-ctx" class="gene-card"></div>
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+    <button class="btn btn-sm btn-ro" onclick="toggleAddForm()">+ Add Result</button>
+    <span style="font-size:9px;color:var(--txd)">Update after new blood work</span>
+  </div>
+  <div class="add-form" id="add-form">
+    <div class="form-row">
+      <div class="form-field"><label class="form-lbl">Date</label><input type="date" id="r-date"></div>
+      <div class="form-field"><label class="form-lbl" id="r-unit">Value</label><input type="number" id="r-val" step="0.01" placeholder="0.0" style="width:95px"></div>
+      <button class="btn btn-sm btn-t" onclick="addResult()">Add</button>
+      <button class="btn btn-sm btn-ro" onclick="toggleAddForm()">Cancel</button>
+    </div>
+  </div>
+  <div class="nt-wrap">
+    <div class="nt-title">⚑ Missing Tests — Priority for Next Panel</div>
+    <div class="g3" style="gap:7px">
+      <div class="t-item"><div class="t-name">25-OH Vitamin D</div><div class="t-reason">CYP2R1 AG + VDR CT + DHCR7 TT. Not tested. Target 80–100 nmol/L</div></div>
+      <div class="t-item"><div class="t-name">Free T3 + Free T4</div><div class="t-reason">DIO2 CT impairs T4→T3. TSH alone insufficient</div></div>
+      <div class="t-item"><div class="t-name">Homocysteine</div><div class="t-reason">MTHFR C677T + MTR AA + MTRR AG. Target &lt;10 µmol/L</div></div>
+      <div class="t-item"><div class="t-name">HbA1c</div><div class="t-reason">Glucose 5.2 trending up. 3-month average needed</div></div>
+      <div class="t-item"><div class="t-name">hs-CRP</div><div class="t-reason">TNF-α AG baseline inflammation marker</div></div>
+      <div class="t-item"><div class="t-name">Ferritin — retest ~Jun 2026</div><div class="t-reason">Currently 25. Target 50–80 after ~3 months of GO Iron</div></div>
+      <div class="t-item"><div class="t-name">Active B12 (HoloTC)</div><div class="t-reason">MTR AA + MTRR AG double impairment</div></div>
+      <div class="t-item"><div class="t-name">DHEA-S</div><div class="t-reason">CYP17A1 AG + testosterone 0.5 nmol/L low-normal</div></div>
+      <div class="t-item"><div class="t-name">Serum Retinol</div><div class="t-reason">BCMO1 AA — cannot convert plant beta-carotene</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROTOCOL -->
+<div id="tab-protocol" class="tab-panel">
+  <div class="sh">Supplement Protocol — Personalised for COMT Slow + Perimenopause</div>
+  <div class="bn bn-t">
+    <strong>Stack summary — 15 supplements across three phases.</strong>
+    Current stack (Phase 0): 6 supplements running. Phase 1 adds 5 (folinic acid, K2, B2 R5P, boron, B12 sublingual). Phase 2 adds 4 (DIM, phosphatidylcholine, selenium, Ca-D-glucarate). MushRex and Rhodiola removed — neither specifically indicated by genetics.
+  </div>
+  <div class="bn bn-ro">
+    <strong>COMT AA (Slow Met/Met) — shapes every dose.</strong>
+    High-dose 5-MTHF is not appropriate — folinic acid only. Curcumin supplements require caution (catechol COMT substrate). DIM, Ca-D-glucarate, and boron are specifically targeted for CYP1B1 GG + COMT slow + impaired vitamin D pathway. All doses calibrated for your genotype.
+  </div>
+  <div id="protocol-content"></div>
+  <div class="sh" style="margin-top:22px">Full Daily Timing Schedule</div>
+  <div class="ts-block">
+    <div class="ts-title">Phase 0 running now · Phase 1 and 2 additions shown</div>
+    <div class="ts-row">
+      <div class="ts-time">Wake (empty)</div>
+      <div class="ts-items">
+        <span class="ts-ok">GO Iron + Vit C — 1 capsule (24mg iron · 500mg vit C included)</span>
+        <br><span style="color:var(--txd);font-size:10px">30 min before breakfast. No extra vitamin C needed.</span>
+      </div>
+    </div>
+    <div class="ts-row">
+      <div class="ts-time">Breakfast (fat)</div>
+      <div class="ts-items">
+        <span class="ts-ok">D3 · Omega-3 ×2</span> ·
+        <span class="ts-miss">K2 MK-7 100–150mcg (P1) · Folinic Acid 200mcg (P1) · B2 R5P 25mg (P1) · Boron 3mg (P1)</span>
+        <br><span style="color:var(--txd);font-size:10px">All fat-soluble and water-soluble supps fine together with a fat-containing meal.</span>
+      </div>
+    </div>
+    <div class="ts-row">
+      <div class="ts-time">Lunch</div>
+      <div class="ts-items">
+        <span class="ts-ok">Zinc 25mg</span>
+        <span style="color:var(--red);font-size:10px"> — must be 2+ hours after morning iron</span>
+      </div>
+    </div>
+    <div class="ts-row">
+      <div class="ts-time">Dinner</div>
+      <div class="ts-items">
+        <span class="ts-ok">Omega-3 ×1</span> ·
+        <span class="ts-p2">DIM 100mg (P2) · PC 600mg (P2) · Selenium 150mcg (P2) · Ca-D-Glucarate 500mg (P2)</span>
+      </div>
+    </div>
+    <div class="ts-row">
+      <div class="ts-time">Bedtime</div>
+      <div class="ts-items">
+        <span class="ts-ok">Ashwagandha 300mg · Magnesium glycinate 300mg</span> ·
+        <span class="ts-miss">B12 sublingual 1000mcg (P1 — hold 90 sec)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CYCLE -->
+<div id="tab-cycle" class="tab-panel">
+  <div class="sh">Menstrual &amp; Cycle Tracker</div>
+  <div id="cycle-banner" class="cycle-banner cb-none">
+    <span class="phase-name">No cycles logged yet</span>
+    <span class="phase-detail">Start tracking below to see your cycle status here</span>
+  </div>
+  <div class="sh">Log Period</div>
+  <div class="flow-row">
+    <span class="flow-lbl">Flow:</span>
+    <button class="flow-btn" data-flow="spotting" onclick="setFlow(this)">Spotting</button>
+    <button class="flow-btn" data-flow="light" onclick="setFlow(this)">Light</button>
+    <button class="flow-btn sel" data-flow="moderate" onclick="setFlow(this)">Moderate</button>
+    <button class="flow-btn" data-flow="heavy" onclick="setFlow(this)">Heavy</button>
+  </div>
+  <textarea id="cycle-notes" rows="2" placeholder="Optional notes — symptoms, cramps, mood, pain level..." style="margin-bottom:10px"></textarea>
+  <div class="btn-row" style="margin-bottom:10px">
+    <button class="btn btn-ro" id="btn-start" onclick="startPeriod()">Start Period — Today</button>
+    <button class="btn btn-r" id="btn-end" onclick="endPeriod()" style="display:none">End Period — Today</button>
+    <button class="btn btn-g btn-sm" onclick="toggleBdForm()">+ Add Past Period</button>
+    <button class="btn btn-g btn-sm" id="btn-cancel" onclick="cancelLast()" style="display:none">Remove Last Entry</button>
+  </div>
+  <div class="bd-form" id="bd-form">
+    <div class="bd-form-title">Add a past period — both dates required</div>
+    <div class="bd-row">
+      <div class="bd-field">
+        <label class="bd-lbl">Period start date</label>
+        <input type="date" id="bd-start" style="width:160px">
+      </div>
+      <div class="bd-field">
+        <label class="bd-lbl">Period end date</label>
+        <input type="date" id="bd-end" style="width:160px">
+      </div>
+      <div class="bd-field">
+        <label class="bd-lbl">Flow</label>
+        <select id="bd-flow" style="width:120px;min-height:auto;padding:6px 9px">
+          <option value="spotting">Spotting</option>
+          <option value="light">Light</option>
+          <option value="moderate" selected>Moderate</option>
+          <option value="heavy">Heavy</option>
+        </select>
+      </div>
+    </div>
+    <div class="bd-row">
+      <div class="bd-field" style="flex:1;min-width:200px">
+        <label class="bd-lbl">Notes (optional)</label>
+        <input type="text" id="bd-notes" placeholder="Any notes for this period..." style="width:100%">
+      </div>
+      <button class="btn btn-ro" onclick="addPastPeriod()">Save Past Period</button>
+      <button class="btn btn-sm" style="color:var(--txd);border-color:var(--bd)" onclick="toggleBdForm()">Cancel</button>
+    </div>
+    <div class="bd-hint">Past entries are inserted in chronological order and will appear immediately on the calendar and in statistics below.</div>
+  </div>
+  <div class="sh" style="margin-top:18px">Last 91 Days</div>
+  <div class="bn bn-g" style="margin-bottom:16px">
+    <strong>Perimenopausal context — FSH 22.3</strong>
+    Cycles are transitioning. Follicular phases may shorten, cycles can become irregular, and anovulatory cycles are increasingly common. Heavy flow days are directly relevant to ferritin — note them here to understand your iron depletion pattern alongside your GO Iron supplement response.
+  </div>
+  <div style="margin-top:14px"><div class="cycle-cal-grid" id="cycle-cal"></div></div>
+  <div style="display:flex;gap:12px;margin:6px 0 16px;font-size:9px;color:var(--txd)">
+    <span><span style="display:inline-block;width:10px;height:10px;background:rgba(201,112,144,.4);border-radius:1px;margin-right:4px;vertical-align:middle"></span>Period</span>
+    <span><span style="display:inline-block;width:10px;height:10px;background:rgba(201,112,144,.15);border-radius:1px;margin-right:4px;vertical-align:middle"></span>Spotting</span>
+    <span><span style="display:inline-block;width:10px;height:10px;outline:1.5px solid var(--rose);border-radius:1px;margin-right:4px;vertical-align:middle"></span>Today</span>
+  </div>
+  <div class="sh">Statistics</div>
+  <div class="cycle-stats-row" id="cycle-stats"></div>
+  <div class="sh">Cycle Phase Guide</div>
+  <div class="phase-guide">
+    <div class="pg-title">Estimated phases — shift in perimenopause is expected</div>
+    <div class="pg-row"><div class="pg-phase">Days 1–5</div><div class="pg-desc">Menstrual — estrogen and progesterone at lowest. MAO-A TT + COMT slow with low E2 = monoamine depletion most pronounced here. Iron compliance especially critical — heavy flow days directly deplete stores. Note flow intensity when logging.</div></div>
+    <div class="pg-row"><div class="pg-phase">Days 6–13</div><div class="pg-desc">Follicular — rising estrogen. Energy and focus typically improve as E2 rises and inhibits MAO-A. Best window for intense resistance training and cognitively demanding work.</div></div>
+    <div class="pg-row"><div class="pg-phase">Day 14 ±2</div><div class="pg-desc">Ovulation — LH surge, estrogen peak. COMT slow may mean catecholamine surplus at this point — some experience heightened anxiety or sensory sensitivity specifically around ovulation.</div></div>
+    <div class="pg-row"><div class="pg-phase">Days 15–28</div><div class="pg-desc">Luteal — progesterone rises then falls. CYP1B1 GG produces more 4-OH estrogen here. DIM and Ca-D-glucarate (Phase 2) are most important in this phase. Sleep disruption and hot flashes common as E2 and P4 withdraw.</div></div>
+    <div class="pg-row"><div class="pg-phase">Perimenopause</div><div class="pg-desc">Phases become unpredictable with FSH 22.3. Follicular phase often shortens first. Cycles may range 21–45 days or skip. Tracking reveals symptom patterns even in irregular cycles — particularly the COMT slow × low estrogen interaction in late luteal and early period.</div></div>
+  </div>
+  <div class="sh">Cycle History</div>
+  <div id="cycle-hist"></div>
+</div>
+
+<!-- FOOD -->
+<div id="tab-food" class="tab-panel">
+  <div class="sh">Food Tracker — Natural Supplementation Through Diet</div>
+  <div class="bn bn-t">
+    <strong>Your diet is already strong — this tracks the targeted gaps.</strong>
+    Eggs, fermented foods, leafy greens, and olive oil address several genetic needs daily. The foods below are ranked by genetic relevance to your specific profile: beef heart and Brazil nuts are doing quiet pharmacological work. Track these to understand your true dietary baseline before adding more supplements.
+  </div>
+  <div class="sh">Today's Nutrient Coverage — Dietary</div>
+  <div class="nc-grid" id="nc-grid"></div>
+  <div class="sh">Daily Foundations</div>
+  <div class="f-list-wrap" id="food-daily"></div>
+  <div class="sh">Weekly Proteins</div>
+  <div class="f-list-wrap" id="food-weekly"></div>
+  <div class="sh">Organ Meats</div>
+  <div class="f-list-wrap" id="food-organ"></div>
+  <div class="sh">Therapeutic Foods</div>
+  <div class="f-list-wrap" id="food-therapeutic"></div>
+  <div class="sh">Food Notes</div>
+  <textarea id="food-notes-ta" rows="2" placeholder="Meals eaten today, observations, anything notable about diet..."></textarea>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn btn-t" onclick="saveFoodNotes()">Save Notes</button>
+    <span class="save-ok" id="food-save-ok">✓ Saved</span>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-history" class="tab-panel">
+  <div class="sh">Streaks &amp; Progress</div>
+  <div class="s-strip">
+    <div class="scard"><div class="scard-num" id="s-supp">0</div><div class="scard-lbl">Supplement days</div></div>
+    <div class="scard"><div class="scard-num" id="s-hab">0</div><div class="scard-lbl">Habit days</div></div>
+    <div class="scard"><div class="scard-num" id="s-food">0</div><div class="scard-lbl">Food tracking days</div></div>
+    <div class="scard"><div class="scard-num" id="s-total">0</div><div class="scard-lbl">Total logs</div></div>
+    <div class="scard"><div class="scard-num" id="s-energy" style="color:var(--teal)">—</div><div class="scard-lbl">Avg energy</div></div>
+    <div class="scard"><div class="scard-num" id="s-mood" style="color:var(--rose)">—</div><div class="scard-lbl">Avg mood</div></div>
+    <div class="scard"><div class="scard-num" id="s-sleep" style="color:var(--blue)">—</div><div class="scard-lbl">Avg sleep</div></div>
+  </div>
+  <div class="sh">Last 5 Weeks</div>
+  <div class="cal-labels" id="cal-labels"></div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="sh">Symptom Trends (last 14 logs)</div>
+  <div class="prog-wrap"><canvas id="sym-chart" role="img" aria-label="Symptom trends chart">Symptom trends</canvas></div>
+  <div class="sh">Recent Entries</div>
+  <div id="log-list"></div>
+</div>
+
+<script>
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS_L=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS_L=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pad(n){return n<10?'0'+n:''+n;}
+function parseDate(s){return new Date(s+'T00:00:00');}
+function fmtFull(s){var d=parseDate(s);return DAYS_L[d.getDay()]+' '+d.getDate()+' '+MONTHS_L[d.getMonth()]+' '+d.getFullYear();}
+function fmtShort(s){var d=parseDate(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+function fmtChart(s){var d=parseDate(s);return MONTHS[d.getMonth()]+' '+String(d.getFullYear()).slice(2);}
+function daysBetween(a,b){return Math.round((parseDate(b)-parseDate(a))/86400000);}
+
+// ── SUPABASE + STATE ──
+var db;
+var allLogs={};
+var allCycles=[];
+var extraBlood={};
+var activeChart=null;
+var symChart=null;
+var curMetric='ferritin';
+var selectedFlow='moderate';
+var saveTimer=null;
+
+function showSync(state){
+  var el=document.getElementById('sync-status');
+  if(!el)return;
+  if(state==='saving'){el.textContent='↑ Syncing...';el.style.color='var(--txd)';}
+  else if(state==='saved'){el.textContent='✓ Synced';el.style.color='var(--teal)';setTimeout(function(){if(el.textContent==='✓ Synced')el.textContent='';},3000);}
+  else if(state==='error'){el.textContent='⚠ Sync failed';el.style.color='var(--red)';}
+  else if(state==='loading'){el.textContent='● Connecting...';el.style.color='var(--gold)';}
+  else{el.textContent='';}
+}
+
+async function loadDailyLogs(){
+  var res=await db.from('daily_logs').select('*');
+  if(res.error){console.error('loadDailyLogs:',res.error);return;}
+  allLogs={};
+  (res.data||[]).forEach(function(row){
+    allLogs[row.log_date]={s:row.supplements||{},sym:row.symptoms||{},h:row.habits||{},f:row.foods||{},n:row.notes||'',fn:row.food_notes||''};
+  });
+}
+
+async function loadCycles(){
+  var res=await db.from('cycle_logs').select('*').order('start_date',{ascending:true});
+  if(res.error){console.error('loadCycles:',res.error);return;}
+  allCycles=(res.data||[]).map(function(row){return{id:row.id,start:row.start_date,end:row.end_date||null,flow:row.flow,notes:row.notes||''};});
+}
+
+async function loadBloodResults(){
+  var res=await db.from('blood_results').select('*');
+  if(res.error){console.error('loadBlood:',res.error);return;}
+  extraBlood={};
+  (res.data||[]).forEach(function(row){
+    if(!extraBlood[row.metric_id])extraBlood[row.metric_id]=[];
+    extraBlood[row.metric_id].push({d:row.result_date,v:parseFloat(row.value)});
+  });
+}
+
+async function saveDayCloud(dateKey){
+  var log=allLogs[dateKey];if(!log)return;
+  var res=await db.from('daily_logs').upsert({id:dateKey,log_date:dateKey,supplements:log.s||{},symptoms:log.sym||{},habits:log.h||{},foods:log.f||{},notes:log.n||'',food_notes:log.fn||'',updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(res.error){console.error('saveDayCloud:',res.error);showSync('error');}
+  else showSync('saved');
+}
+
+function scheduleSave(dateKey){
+  showSync('saving');
+  if(saveTimer)clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){saveDayCloud(dateKey);},900);
+}
+
+// ── METRICS ──
+var METRICS={
+  ferritin:{label:'Ferritin',unit:'ug/L',refMin:30,refMax:160,flag:'r',target:'50–80 ug/L',
+    data:[{d:'2011-07-27',v:6},{d:'2014-10-24',v:14},{d:'2026-03-25',v:25}],
+    ctx:'Persistently below range for 15 years (6→14→25 ug/L). Haemoglobin normalised (144 g/L) — this is a storage deficiency, not anaemia. GO Healthy Iron + Vitamin C started April 2026 (iron glycinate 24mg + 500mg vit C included). Take on empty stomach, 2+ hours before zinc at lunch. Target ferritin 50–80 ug/L. Retest approximately June 2026.'},
+  glucose:{label:'Fasting Glucose',unit:'mmol/L',refMin:3.6,refMax:5.4,flag:'g',target:'Below 5.0 mmol/L',
+    data:[{d:'2011-07-27',v:4.9},{d:'2014-10-24',v:4.6},{d:'2026-03-25',v:5.2}],
+    ctx:'Trending upward (4.9→4.6→5.2). Perimenopausal insulin sensitivity change — TCF7L2 all reference = no inherited T2D risk. MTNR1B CG elevates glucose response to late eating — avoid food after 8pm. Meal order (vegetables first→protein→fat→carbohydrates last) reduces postprandial glucose 30–40%. HbA1c not yet tested.'},
+  fsh:{label:'FSH',unit:'U/L',flag:'ro',target:'Monitor — perimenopause established',
+    data:[{d:'2014-10-24',v:9.0},{d:'2026-03-25',v:22.3}],
+    ctx:'FSH 22.3 U/L (up from 9.0 in 2014) confirms perimenopause. Menopausal reference 27–133. Oestradiol 184 pmol/L with progesterone 7.7 suggests some cycles remain ovulatory. COMT slow (Met/Met) means estrogen fluctuations directly amplify catecholamine accumulation → anxiety, hot flashes, sleep disruption. DIM and Ca-D-glucarate Phase 2 specifically address estrogen metabolite clearance during this transition.'},
+  oestradiol:{label:'Oestradiol',unit:'pmol/L',flag:'ro',target:'Monitor — HRT discussion warranted',
+    data:[{d:'2014-10-24',v:198},{d:'2026-03-25',v:184}],
+    ctx:'Declining (198→184 pmol/L) as FSH rises. CYP1B1 GG (high activity) produces more genotoxic 4-OH estrogen metabolites during fluctuations. COMT slow clears these slowly. DIM 100–200mg shifts estrogen toward protective 2-OH pathway. Ca-D-glucarate prevents reabsorption of conjugated oestrogens. CYP19A1 AA means peripheral aromatase backup is lower than average as ovarian production declines.'},
+  testosterone:{label:'Testosterone',unit:'nmol/L',refMin:0,refMax:1.8,flag:'g',target:'Optimise DHEA-S first — not yet tested',
+    data:[{d:'2026-03-25',v:0.5}],
+    ctx:'Low-normal 0.5 nmol/L (lower quartile). CYP17A1 AG reduces DHEA and androgen precursor synthesis. SHBG 53 nmol/L is normal — not suppressing free testosterone. Boron (Phase 1) modestly inhibits SHBG and aromatase breakdown, which may modestly support free testosterone. DHEA-S not yet tested — add to next panel.'},
+  haemoglobin:{label:'Haemoglobin',unit:'g/L',refMin:119,refMax:160,flag:'t',target:'Maintain above 130 g/L',
+    data:[{d:'2011-07-27',v:118},{d:'2014-10-24',v:130},{d:'2026-03-25',v:144}],
+    ctx:'Excellent trajectory from below-range microcytic anaemia (118) to fully normalised (144 g/L). Haemoglobin normalisation does NOT mean iron stores are adequate — ferritin remains at 25 ug/L below range. Continue GO Iron until ferritin reaches 50–80 ug/L. MCH also improving.'},
+  mch:{label:'MCH',unit:'pg',refMin:27.0,refMax:32.0,flag:'g',target:'Above 29 pg as ferritin rises',
+    data:[{d:'2011-07-27',v:22.2},{d:'2014-10-24',v:26.5},{d:'2026-03-25',v:27.4}],
+    ctx:'Improved from severe microcytic pattern (22.2 pg) to borderline-normal (27.4 of 27.0–32.0). Will continue rising as ferritin climbs with GO Iron. Expect 29–30 pg once ferritin reaches 50–80 ug/L.'},
+  tsh:{label:'TSH',unit:'mU/L',refMin:0.4,refMax:3.5,flag:'t',target:'Optimal 1.0–2.5 mU/L — add Free T3',
+    data:[{d:'2011-07-27',v:1.1},{d:'2014-10-24',v:1.4},{d:'2026-03-25',v:1.7}],
+    ctx:'Stable and well within range (1.7 mU/L). DIO2 CT variant impairs T4→T3 conversion — TSH alone cannot detect this. Free T3 and Free T4 not in March 2026 panel — request specifically. Selenium (Phase 2) is the rate-limiting cofactor for deiodinase enzymes — directly targeted for DIO2 CT.'},
+  cholesterol:{label:'Total Cholesterol',unit:'mmol/L',refMin:3.5,refMax:5.5,flag:'t',target:'3.5–4.5 mmol/L — currently excellent',
+    data:[{d:'2011-07-27',v:4.2},{d:'2014-10-24',v:3.9},{d:'2026-03-25',v:3.8}],
+    ctx:'Excellent and stable across 15 years. APOE E3/E3 — normal lipid clearance, no E4 risk. 9P21 all GG — no coronary artery disease genetic risk. Full panel: TC 3.8 · TG 0.5 · HDL 1.4 · LDL 2.2 · Chol:HDL 2.7. All values ideal. Cardiovascular genetics are a genuine strength.'},
+  magnesium:{label:'Magnesium',unit:'mmol/L',refMin:0.65,refMax:1.00,flag:'g',target:'Above 0.85 mmol/L — dose doubled to 300mg',
+    data:[{d:'2026-03-25',v:0.80}],
+    ctx:'Within range (0.80) but serum magnesium underrepresents intracellular status. COMT slow uses magnesium as a direct cofactor — low magnesium worsens catecholamine accumulation. Dose increased to 300mg glycinate at bedtime. Also supports sleep quality, insulin sensitivity (rising glucose), and perimenopausal mood stability.'}
+};
+
+// ── SUPPS (15 total: 6 Phase 0, 5 Phase 1, 4 Phase 2) ──
+var SUPPS=[
+  {id:'iron',name:'GO Iron + Vitamin C',dose:'1 capsule (24mg iron + 500mg vit C)',brand:'GO Healthy',timing:'wake',phase:'0',status:'good',
+   note:'Iron (II) glycinate 24mg + sodium ascorbate 500mg — no separate vitamin C needed. Empty stomach, 30 min before breakfast. Must be 2+ hours before zinc at lunch (transporter competition). Target ferritin 50–80 ug/L. Retest ~June 2026.'},
+  {id:'omega3',name:'Omega-3 Fish Oil',dose:'3 softgels (increase from 1)',brand:'NOW — upgrade at next purchase',timing:'breakfast',phase:'0',status:'adj',
+   note:'Increase to 3 softgels minimum (= 900mg combined EPA+DHA). FADS1 CT = poor plant ALA conversion — marine sources are non-negotiable. Split 2 at breakfast, 1 at dinner. Upgrade to high-EPA concentrate at next purchase.'},
+  {id:'vitd',name:'Vitamin D3',dose:'2,000–5,000 IU (test 25-OH-D first)',brand:'Source Naturals',timing:'breakfast',phase:'0',status:'adj',
+   note:'Must be taken with a fat-containing meal. CYP2R1 AG + VDR CT + DHCR7 TT = moderate pathway impairment. Test 25-OH-D first — target 80–100 nmol/L. Boron (Phase 1) inhibits the D3-degrading enzyme CYP24A1, extending whatever D3 you take.'},
+  {id:'folinic',name:'Folinic Acid',dose:'200–400mcg',brand:'BioCeuticals / Seeking Health',timing:'breakfast',phase:'1',status:'miss',
+   note:'MTHFR C677T + COMT slow = do NOT use high-dose 5-MTHF. Folinic acid supports the folate cycle without driving excess methylation that COMT slow cannot clear. Start 200mcg, increase to 400mcg after 2–3 weeks if well tolerated. Strictly avoid synthetic folic acid.'},
+  {id:'k2',name:'Vitamin K2 MK-7',dose:'100–150mcg',brand:'Any MK-7 form',timing:'breakfast',phase:'1',status:'miss',
+   note:'Taking D3 without K2 is incomplete — K2 directs calcium to bone (critical approaching menopause) and away from arteries. MK-7 form has longest half-life. Take at the same fat-containing meal as D3 and boron.'},
+  {id:'b2r5p',name:'Riboflavin B2 as R5P',dose:'25–50mg',brand:'Any R5P form',timing:'breakfast',phase:'1',status:'miss',
+   note:'Riboflavin-5-phosphate (active form) specifically stabilises the MTHFR C677T thermolabile variant by binding the enzyme and reducing its heat sensitivity. Cannot achieve 25–50mg from diet (eggs and liver provide 1–3mg). Low cost, precisely targeted to your SNP. Fine to take alongside folinic acid and other breakfast supplements.'},
+  {id:'boron',name:'Boron',dose:'3mg',brand:'Any boron glycinate form',timing:'breakfast',phase:'1',status:'miss',
+   note:'Inhibits CYP24A1 — the enzyme that degrades active vitamin D — extending your 25-OH-D half-life by 20–39%. CYP2R1 AG + VDR CT + DHCR7 TT triple vitamin D impairment makes this genuinely targeted. Also modestly inhibits SHBG and aromatase estrogen breakdown (relevant to testosterone 0.5 nmol/L + CYP19A1 AA). Take with D3 and K2 at the fat-containing breakfast meal. Dietary prunes, almonds, avocado provide ~1–2mg — supplemental 3mg tops up to the CYP24A1-inhibiting threshold.'},
+  {id:'zinc',name:'Zinc',dose:'25–30mg (reduced from 50mg)',brand:'NOW / Thorne Picolinate',timing:'lunch',phase:'0',status:'adj',
+   note:'Dose reduced from 50mg — exceeded tolerable upper limit (40mg) and risked copper depletion. Now at lunch, 2+ hours after morning iron. These two compete for the same intestinal transporter and must never be taken together.'},
+  {id:'b12',name:'Methylcobalamin B12 sublingual',dose:'1,000mcg',brand:'Jarrow recommended',timing:'bedtime',phase:'1',status:'miss',
+   note:'MTR AA + MTRR AG = double B12 utilisation bottleneck. Sublingual form bypasses gut variability — hold under tongue for 60–90 seconds. Take at bedtime as B12 supports DNA repair processes during sleep. FUT2 AG (partial secretor) means oral B12 is better than in non-secretors but sublingual is still preferred given the MTR/MTRR impairments.'},
+  {id:'magnesium',name:'Magnesium Glycinate',dose:'300mg (doubled from 150mg)',brand:'Swisse',timing:'bedtime',phase:'0',status:'adj',
+   note:'Dose doubled to 300mg (2 tablets). COMT slow uses magnesium as a direct cofactor — low magnesium worsens catecholamine accumulation. Supports sleep quality, insulin sensitivity, and perimenopausal mood stability.'},
+  {id:'ashwagandha',name:'Ashwagandha KSM-66',dose:'300mg',brand:'Bulk Nutrients',timing:'bedtime',phase:'0',status:'good',
+   note:'Excellent timing and product. KSM-66 reduces cortisol, modulates HPA axis, and supports perimenopausal hormone stability. Pairs well with magnesium for sleep quality. One of the strongest targeted choices in the current stack.'},
+  {id:'dim',name:'DIM (Diindolylmethane)',dose:'100–200mg',brand:'Any',timing:'dinner',phase:'2',status:'miss2',
+   note:'COMT slow + CYP1B1 GG = elevated 4-OH estrogen metabolites produced in excess and cleared slowly. DIM shifts estrogen hydroxylation toward the protective 2-OH pathway. Most important in the luteal phase. Start at 100mg with food. Works synergistically with Ca-D-glucarate.'},
+  {id:'pc',name:'Phosphatidylcholine',dose:'600–1,200mg',brand:'Any',timing:'dinner',phase:'2',status:'miss2',
+   note:'PEMT TT = cannot synthesise phosphatidylcholine endogenously. Affects bile quality (critical for D3/K2/omega-3 absorption), liver health, and brain phospholipids. Eggs are a dietary source but supplemental PC ensures adequacy given the genetic deficiency.'},
+  {id:'selenium',name:'Selenomethionine',dose:'100–200mcg',brand:'Any',timing:'dinner',phase:'2',status:'miss2',
+   note:'DIO2 CT (T4→T3 thyroid conversion) and GPx AA (glutathione peroxidase) are both selenium-dependent. Two independent indications. Do not exceed 400mcg total from all sources including Brazil nuts. Note: if eating 2 Brazil nuts daily (~90–180mcg selenium), adjust supplemental dose accordingly.'},
+  {id:'cadgluc',name:'Calcium-D-Glucarate',dose:'500–1,000mg',brand:'Any',timing:'dinner',phase:'2',status:'miss2',
+   note:'CYP1B1 GG + COMT slow + UGT2B15 AC partial glucuronidation = elevated 4-OH estrogen that is slowly cleared and incompletely conjugated. Ca-D-glucarate inhibits gut beta-glucuronidase, preventing reabsorption of already-conjugated oestrogens. Works synergistically with DIM — add at the same time as DIM (Phase 2). Dietary glucarates in apples and cruciferous veg are too low to substitute (single-digit mg).'}
+];
+
+var SYMPTOMS=[
+  {id:'hf',label:'Hot flashes',desc:'0 = none  /  5 = severe'},
+  {id:'sleep',label:'Sleep quality',desc:'0 = terrible  /  5 = excellent'},
+  {id:'mood',label:'Mood / anxiety',desc:'0 = very low  /  5 = great'},
+  {id:'energy',label:'Energy',desc:'0 = exhausted  /  5 = energised'},
+  {id:'fog',label:'Brain fog',desc:'0 = severe  /  5 = clear'},
+  {id:'pain',label:'Joint / muscle pain',desc:'0 = severe  /  5 = none'}
+];
+
+var HABITS=[
+  {id:'resist',label:'Resistance training'},
+  {id:'zone2',label:'Zone 2 cardio (30+ min)'},
+  {id:'sleep75',label:'7.5+ hours sleep'},
+  {id:'mealord',label:'Meal order: veg → protein → fat → carbs'},
+  {id:'eggs',label:'2+ eggs (PEMT TT choline + BCMO1 AA retinol)'},
+  {id:'ferm',label:'Fermented foods (kimchi / kefir / sauerkraut)'},
+  {id:'ofish',label:'Oily fish or organ meat'},
+  {id:'no8pm',label:'No eating after 8pm (MTNR1B CG)'}
+];
+
+// ── FOODS ──
+var FOODS=[
+  {id:'eggs',label:'Eggs',qty:'2–3 eggs',target:'Daily',grp:'daily',
+   nuts:['Retinol (BCMO1 AA)','Choline (PEMT TT)','B12 (MTR/MTRR)','Selenium'],
+   note:'Critical daily food for PEMT TT choline and BCMO1 AA preformed retinol. 2–3 per day provides meaningful B12 and selenium alongside supplement stack.'},
+  {id:'ferm',label:'Fermented foods',qty:'Kimchi / sauerkraut / water kefir',target:'Daily',grp:'daily',
+   nuts:['Probiotics (IL-10 CT)','B vitamins','Beta-glucuronidase reduction'],
+   note:'Reduces gut beta-glucuronidase — complementing Ca-D-glucarate (Phase 2). Supports IL-10 CT microbiome. Already in your routine, keep it there.'},
+  {id:'crucif',label:'Cruciferous vegetables',qty:'Broccoli / cauliflower / cabbage / kale / rocket',target:'Daily',grp:'daily',
+   nuts:['DIM precursor (CYP1B1 GG)','Sulforaphane','Folate (MTHFR)'],
+   note:'CYP1B1 GG — sulforaphane and DIM precursors shift estrogen from the genotoxic 4-OH toward the protective 2-OH pathway. Natural folate also supports MTHFR C677T.'},
+  {id:'leafy',label:'Leafy greens — cooked spinach especially',qty:'1+ cup cooked spinach / kale',target:'Daily',grp:'daily',
+   nuts:['Betaine/TMG (MTR AA · MTRR AG)','Folate (MTHFR)','Magnesium'],
+   note:'Cooked spinach ~650mg betaine per cup — the most practical dietary source of TMG for BHMT bypass (MTR AA + MTRR AG). Cook to reduce oxalate (PEMT TT bile quality). Also provides folate and magnesium.'},
+  {id:'ghee',label:'Ghee or butter',qty:'1–2 tbsp',target:'Daily',grp:'daily',
+   nuts:['Retinol (BCMO1 AA)','Butyrate','Fat-soluble absorption'],
+   note:'BCMO1 AA — preformed retinol from animal fat is essential for VDR/RXR heterodimerisation and D3 genomic signalling. Also helps absorb D3, K2, boron, and omega-3 at breakfast.'},
+  {id:'evoo',label:'Extra virgin olive oil',qty:'2+ tbsp',target:'Daily',grp:'daily',
+   nuts:['Anti-inflammatory (TNF-α AG)','Polyphenols','APOA2 AG fat profile'],
+   note:'APOA2 AG — EVOO is your ideal primary fat. Oleocanthal is a natural NF-κB inhibitor relevant to TNF-α AG. Saturated fat (coconut oil) drives adiposity in AG carriers — use EVOO instead.'},
+  {id:'oilyfish',label:'Oily fish',qty:'Salmon / sardines / mackerel — 100–150g',target:'3–4×/week',grp:'weekly',
+   nuts:['EPA/DHA (FADS1 CT)','Vitamin D','B12 (MTR/MTRR)','Selenium (DIO2 CT)'],
+   note:'FADS1 CT — cannot convert plant ALA to EPA/DHA. Marine sources are non-negotiable. 100g sardines ≈ 1,200mg combined EPA/DHA. Also provides vitamin D and selenium for DIO2 CT.'},
+  {id:'redmeat',label:'Red meat — beef or lamb',qty:'100–150g',target:'2–3×/week',grp:'weekly',
+   nuts:['Heme iron (Ferritin 25)','Taurine (PEMT TT)','Zinc','B12 (MTR/MTRR)','CoQ10 (SOD2 AG)'],
+   note:'Ferritin 25 — heme iron is 2–3× more bioavailable than plant sources. Prioritise over chicken while iron stores are low. Also provides taurine (bile quality) and some CoQ10.'},
+  {id:'shellfish',label:'Shellfish',qty:'Oysters / clams / mussels — 6–12 pieces',target:'1–2×/week',grp:'weekly',
+   nuts:['Zinc (immune/hormone)','Taurine (PEMT TT)','B12 (MTR/MTRR)','Selenium (DIO2 CT)'],
+   note:'Oysters (6 medium) = 32mg zinc — the richest dietary zinc source. Extremely high taurine (PEMT TT bile quality). B12 and selenium also excellent. Very high nutrient density per serve.'},
+  {id:'bheart',label:'Beef heart',qty:'50–100g — grill thin slices',target:'1–2×/week',grp:'organ',
+   nuts:['CoQ10 (SOD2 AG)','Taurine (PEMT TT)','L-carnitine','Heme iron (Ferritin 25)'],
+   note:'Richest dietary CoQ10 source (11–13mg/100g) and extremely high taurine. Tastes like lean steak when sliced thin and grilled. Simultaneously addresses SOD2 AG mitochondria, PEMT TT bile quality, and ferritin. One of the most valuable additions to your diet.'},
+  {id:'liver',label:'Liver — chicken or beef',qty:'50–100g',target:'1–2×/fortnight',grp:'organ',
+   nuts:['Retinol (BCMO1 AA)','B12 (MTR/MTRR)','Folate (MTHFR)','Heme iron (Ferritin 25)','Choline (PEMT TT)'],
+   note:'BCMO1 AA — richest preformed retinol food. Also highest B12 of any food (MTR/MTRR), natural folate, heme iron (ferritin 25), and choline (PEMT TT). Blend 30g into mince if taste is an issue. Even fortnightly makes a meaningful difference.'},
+  {id:'kidney',label:'Kidney — lamb or beef',qty:'50–100g',target:'1×/fortnight',grp:'organ',
+   nuts:['Selenium (DIO2 CT · GPx AA)','Choline (PEMT TT)','B12 (MTR/MTRR)'],
+   note:'Highest selenium food source at 180mcg/100g — directly targeted for DIO2 CT and GPx AA. If you eat kidney fortnightly, reduce supplemental selenium dose accordingly. Best in slow-cooked curries or pies where the strong flavour is masked.'},
+  {id:'beetroot',label:'Beetroot',qty:'100–150g cooked or 200ml juice',target:'3–4×/week',grp:'therapeutic',
+   nuts:['Betaine/TMG (MTR AA · MTRR AG)','Nitrates','Folate'],
+   note:'130–145mg betaine per 100g — the most practical dietary TMG source for BHMT bypass (MTR AA + MTRR AG homocysteine clearance). 200ml beetroot juice provides ~250mg betaine. Test homocysteine first — if elevated, this plus cooked spinach makes a meaningful dietary contribution.'},
+  {id:'brazilnuts',label:'Brazil nuts',qty:'2 nuts only — do not exceed',target:'Daily or alternate days',grp:'therapeutic',
+   nuts:['Selenium (DIO2 CT · GPx AA)'],
+   note:'2 nuts = 90–180mcg selenium. Do NOT exceed 2–3 nuts per day — toxicity threshold is 400mcg/day from all sources. If also eating kidney fortnightly, adjust. Covers DIO2 CT thyroid conversion and GPx AA glutathione peroxidase needs.'},
+  {id:'onions',label:'Onions / apples / capers',qty:'Raw red onion / fresh apple / capers as garnish',target:'Daily',grp:'therapeutic',
+   nuts:['Quercetin — food-safe for COMT slow'],
+   note:'20–50mg food quercetin is safe for COMT slow — food levels do not create the catechol burden of high-dose supplements. Capers are the highest dietary source (180mg/100g). Red onion > white. Eat raw where possible.'},
+  {id:'avo_alm',label:'Avocado / almonds / prunes',qty:'Half avo or small handful almonds or 4–5 prunes',target:'Daily',grp:'therapeutic',
+   nuts:['Boron (CYP24A1 · VDR)','Magnesium','Healthy fats'],
+   note:'Key dietary boron sources: prunes 2.5mg/100g, almonds 2.3mg/100g, avocado 1.1mg. Daily intake can reach 1–2mg — supplemental boron 3mg (Phase 1) tops this up to the CYP24A1-inhibiting threshold for vitamin D protection.'},
+  {id:'turmeric',label:'Turmeric in cooking',qty:'Half–1 tsp with black pepper and fat',target:'Daily if possible',grp:'therapeutic',
+   nuts:['Curcumin — food-safe for COMT slow'],
+   note:'Food-level curcumin (50–100mg) is safe for COMT slow — does not create the catechol burden of 500–1,000mg phytosomal supplements. Black pepper increases absorption 20×. Add to scrambled eggs, curries, soups.'},
+  {id:'pumpkin',label:'Pumpkin seeds / dark chocolate 85%+',qty:'Handful seeds or 2 squares chocolate',target:'3–4×/week',grp:'therapeutic',
+   nuts:['Magnesium (COMT cofactor)','Zinc','Antioxidants'],
+   note:'Additional dietary magnesium support for COMT cofactor. Dark chocolate 85%+ = 64mg magnesium per 30g, plus zinc and polyphenols. Pumpkin seeds also provide zinc (relevant to the 25mg supplement dose reduction).'}
+];
+
+// ── NUTRIENT MAP ──
+var NUTRIENT_MAP=[
+  {id:'retinol',label:'Retinol',gene:'BCMO1 AA',foods:['eggs','ghee','liver']},
+  {id:'epadha',label:'EPA / DHA',gene:'FADS1 CT',foods:['oilyfish']},
+  {id:'hemeiron',label:'Heme iron',gene:'Ferritin 25',foods:['redmeat','liver','shellfish','bheart']},
+  {id:'selenium',label:'Selenium',gene:'DIO2 CT · GPx AA',foods:['brazilnuts','shellfish','kidney','oilyfish']},
+  {id:'choline',label:'Choline',gene:'PEMT TT',foods:['eggs','liver','shellfish','kidney']},
+  {id:'folate',label:'Folate',gene:'MTHFR C677T',foods:['leafy','crucif','liver']},
+  {id:'betaine',label:'Betaine / TMG',gene:'MTR AA · MTRR AG',foods:['beetroot','leafy']},
+  {id:'coqtau',label:'CoQ10 / Taurine',gene:'SOD2 AG · PEMT TT',foods:['bheart','redmeat']},
+  {id:'quercetin',label:'Quercetin',gene:'CYP1B1 GG (food-safe)',foods:['onions']},
+  {id:'dim',label:'DIM precursor',gene:'CYP1B1 GG',foods:['crucif']},
+  {id:'boron',label:'Boron',gene:'CYP24A1 · VDR CT',foods:['avo_alm']},
+  {id:'zinc',label:'Zinc',gene:'Immune · Hormones',foods:['shellfish','redmeat','pumpkin']}
+];
+
+// ── TABS ──
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('tab-'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(id==='labs')setTimeout(function(){drawChart(curMetric);},60);
+  if(id==='history')renderHistory();
+  if(id==='cycle')renderCycle();
+  if(id==='food')renderFood();
+}
+
+// ── TODAY ──
+function ensureDay(){
+  var t=todayKey();
+  if(!allLogs[t])allLogs[t]={s:{},sym:{},h:{},n:'',f:{},fn:''};
+  if(!allLogs[t].f)allLogs[t].f={};
+  if(allLogs[t].fn===undefined)allLogs[t].fn='';
+  return t;
+}
+
+function renderToday(){
+  var today=todayKey();
+  document.getElementById('hdr-date').textContent=fmtFull(today);
+  document.getElementById('today-sh').textContent='Daily Check-in — '+fmtFull(today);
+  var log=allLogs[today]||{s:{},sym:{},h:{},n:'',f:{},fn:''};
+  var timings=[
+    {key:'wake',label:'Wake Up — Empty Stomach'},
+    {key:'breakfast',label:'Breakfast — With Fat'},
+    {key:'lunch',label:'Lunch'},
+    {key:'dinner',label:'Dinner'},
+    {key:'bedtime',label:'Bedtime'}
+  ];
+  var sh='';
+  timings.forEach(function(t){
+    var list=SUPPS.filter(function(x){return x.timing===t.key;});
+    if(!list.length)return;
+    sh+='<div class="t-block"><div class="t-lbl">'+t.label+'</div><div class="s-list">';
+    list.forEach(function(s){
+      var chk=log.s[s.id]?'done':'';
+      var tagMap={good:'st-t',adj:'st-g',miss:'st-r',miss2:'st-ro'};
+      var txtMap={good:'Current',adj:'Adjust',miss:'Phase 1',miss2:'Phase 2'};
+      sh+='<div class="s-row '+chk+'" data-id="'+s.id+'" onclick="togSupp(this)">';
+      sh+='<div class="s-chk">'+(chk?'✓':'')+'</div>';
+      sh+='<div class="s-name">'+s.name+'</div>';
+      sh+='<span class="s-dose">'+s.dose+'</span>';
+      sh+='<span class="stag '+tagMap[s.status]+'">'+txtMap[s.status]+'</span>';
+      sh+='</div>';
+    });
+    sh+='</div></div>';
+  });
+  document.getElementById('supp-section').innerHTML=sh;
+  var symH='';
+  SYMPTOMS.forEach(function(s){
+    var v=(log.sym[s.id]!==undefined)?log.sym[s.id]:3;
+    symH+='<div class="sym-item"><div class="sym-lbl">'+s.label+'</div>';
+    symH+='<div class="sym-desc">'+s.desc+'</div>';
+    symH+='<div class="sym-row"><span class="sym-val" id="sv-'+s.id+'">'+v+'</span>';
+    symH+='<input type="range" min="0" max="5" value="'+v+'" data-sym="'+s.id+'" oninput="updSym(this)">';
+    symH+='</div></div>';
+  });
+  document.getElementById('sym-grid').innerHTML=symH;
+  var habH='';
+  HABITS.forEach(function(h){
+    var chk=log.h[h.id]?'done':'';
+    habH+='<div class="hab-row '+chk+'" data-id="'+h.id+'" onclick="togHab(this)">';
+    habH+='<div class="hab-chk">'+(chk?'✓':'')+'</div>';
+    habH+='<div class="hab-lbl">'+h.label+'</div></div>';
+  });
+  document.getElementById('hab-grid').innerHTML=habH;
+  document.getElementById('notes-ta').value=log.n||'';
+}
+
+function togSupp(el){
+  var id=el.dataset.id;var t=ensureDay();
+  allLogs[t].s[id]=!allLogs[t].s[id];
+  var box=el.querySelector('.s-chk');
+  if(allLogs[t].s[id]){el.classList.add('done');box.textContent='✓';}
+  else{el.classList.remove('done');box.textContent='';}
+  scheduleSave(t);
+}
+function updSym(el){
+  var id=el.dataset.sym;var val=parseInt(el.value);var t=ensureDay();
+  allLogs[t].sym[id]=val;
+  document.getElementById('sv-'+id).textContent=val;
+  scheduleSave(t);
+}
+function togHab(el){
+  var id=el.dataset.id;var t=ensureDay();
+  allLogs[t].h[id]=!allLogs[t].h[id];
+  var box=el.querySelector('.hab-chk');
+  if(allLogs[t].h[id]){el.classList.add('done');box.textContent='✓';}
+  else{el.classList.remove('done');box.textContent='';}
+  scheduleSave(t);
+}
+function saveDay(){
+  var t=ensureDay();
+  allLogs[t].n=document.getElementById('notes-ta').value;
+  document.querySelectorAll('input[data-sym]').forEach(function(el){allLogs[t].sym[el.dataset.sym]=parseInt(el.value);});
+  saveDayCloud(t);
+  var ok=document.getElementById('save-ok');
+  ok.style.opacity='1';setTimeout(function(){ok.style.opacity='0';},2500);
+}
+
+// ── LABS ──
+function renderPills(){
+  var h='';
+  Object.keys(METRICS).forEach(function(id){
+    var m=METRICS[id];
+    var dc={r:'pd-r',g:'pd-g',ro:'pd-ro',t:'pd-t'}[m.flag]||'pd-g';
+    h+='<div class="mp '+(id===curMetric?'on':'')+'" onclick="selMetric(this)" data-id="'+id+'">';
+    h+='<span class="pdot '+dc+'"></span>'+m.label+'</div>';
+  });
+  document.getElementById('mpills').innerHTML=h;
+}
+function selMetric(el){
+  curMetric=el.dataset.id;
+  document.querySelectorAll('.mp').forEach(function(p){p.classList.remove('on');});
+  el.classList.add('on');drawChart(curMetric);
+}
+var refPlugin={
+  id:'refBand',
+  afterDraw:function(chart){
+    var m=METRICS[curMetric];
+    if(!m||(m.refMin===undefined&&m.refMax===undefined))return;
+    var c=chart.ctx,y=chart.scales.y,ca=chart.chartArea;
+    c.save();
+    if(m.refMin!==undefined&&m.refMax!==undefined){
+      c.fillStyle='rgba(77,201,168,0.05)';
+      c.fillRect(ca.left,y.getPixelForValue(m.refMax),ca.width,y.getPixelForValue(m.refMin)-y.getPixelForValue(m.refMax));
+    }
+    c.setLineDash([5,4]);c.lineWidth=1;
+    ['refMin','refMax'].forEach(function(key){
+      if(m[key]===undefined)return;
+      var yPx=y.getPixelForValue(m[key]),isMin=(key==='refMin');
+      c.strokeStyle='rgba(77,201,168,0.45)';
+      c.beginPath();c.moveTo(ca.left,yPx);c.lineTo(ca.right,yPx);c.stroke();
+      c.fillStyle='rgba(77,201,168,0.65)';c.font='9px JetBrains Mono,monospace';c.textAlign='right';
+      c.fillText((isMin?'min ':'max ')+m[key],ca.right-3,yPx+(isMin?-3:11));
+    });
+    c.restore();
+  }
+};
+function drawChart(id){
+  var m=METRICS[id];if(!m)return;
+  document.getElementById('ct').textContent=m.label;
+  document.getElementById('cu').textContent=m.unit;
+  document.getElementById('r-unit').textContent='Value ('+m.unit+')';
+  var gc=document.getElementById('gene-ctx');
+  gc.innerHTML='<div class="gene-card-title">Genetic Context — '+m.label+'</div><div class="gene-card-body">'+m.ctx+'</div><div class="gene-target">Target: '+m.target+'</div>';
+  var extra=extraBlood[id]||[];var seen={};
+  var combined=m.data.concat(extra).filter(function(p){if(seen[p.d])return false;seen[p.d]=true;return true;}).sort(function(a,b){return a.d.localeCompare(b.d);});
+  var labels=combined.map(function(p){return fmtChart(p.d);});
+  var vals=combined.map(function(p){return p.v;});
+  var ptBg=vals.map(function(v){if(m.refMin!==undefined&&v<m.refMin)return '#c96060';if(m.refMax!==undefined&&v>m.refMax)return '#c96060';return '#4dc9a8';});
+  var allV=vals.slice();
+  if(m.refMin!==undefined)allV.push(m.refMin);if(m.refMax!==undefined)allV.push(m.refMax);
+  var vMin=Math.min.apply(null,allV),vMax=Math.max.apply(null,allV);
+  var padV=(vMax-vMin)*0.35||vMax*0.25||1;
+  var ctx=document.getElementById('lab-chart').getContext('2d');
+  if(activeChart){activeChart.destroy();activeChart=null;}
+  activeChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:labels,datasets:[{label:m.label,data:vals,borderColor:'#5fa0d4',backgroundColor:ptBg,pointBackgroundColor:ptBg,pointBorderColor:ptBg,pointRadius:7,pointHoverRadius:10,tension:0.3,fill:false,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#1a1522',borderColor:'#332548',borderWidth:1,titleColor:'#c9a043',bodyColor:'#c4bcd0',
+          callbacks:{title:function(items){return combined[items[0].dataIndex].d;},
+            label:function(item){var ref=m.refMin!==undefined?' (ref '+m.refMin+'–'+m.refMax+')':'';return item.raw+' '+m.unit+ref;}
+          }
+        }
+      },
+      scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a4d70',font:{size:10}}},
+        y:{min:Math.max(0,vMin-padV),max:vMax+padV,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a4d70',font:{size:10}}}}
+    },
+    plugins:[refPlugin]
+  });
+}
+function toggleAddForm(){var f=document.getElementById('add-form');f.classList.toggle('vis');if(f.classList.contains('vis'))document.getElementById('r-date').value=todayKey();}
+async function addResult(){
+  var d=document.getElementById('r-date').value;var v=document.getElementById('r-val').value;
+  if(!d||!v)return;
+  showSync('saving');
+  var res=await db.from('blood_results').upsert({metric_id:curMetric,result_date:d,value:parseFloat(v)},{onConflict:'metric_id,result_date'});
+  if(res.error){showSync('error');console.error(res.error);return;}
+  if(!extraBlood[curMetric])extraBlood[curMetric]=[];
+  extraBlood[curMetric]=extraBlood[curMetric].filter(function(p){return p.d!==d;});
+  extraBlood[curMetric].push({d:d,v:parseFloat(v)});
+  document.getElementById('r-val').value='';
+  document.getElementById('add-form').classList.remove('vis');
+  showSync('saved');
+  drawChart(curMetric);
+}
+
+// ── PROTOCOL ──
+function renderProtocol(){
+  var phases=[
+    {n:'0',label:'Phase 0 — Current Stack',when:'Running now — two doses still need adjusting (omega-3 and magnesium)',nc:'pn0',ids:['iron','omega3','vitd','zinc','magnesium','ashwagandha']},
+    {n:'1',label:'Phase 1 — Next Five Additions',when:'Weeks 1–4 · Add together or one at a time',nc:'pn1',ids:['folinic','k2','b2r5p','boron','b12']},
+    {n:'2',label:'Phase 2 — Perimenopause & Structural',when:'Weeks 6–10 once Phase 1 is established',nc:'pn2',ids:['dim','pc','selenium','cadgluc']}
+  ];
+  var h='';
+  phases.forEach(function(ph){
+    h+='<div class="ph-group"><div class="ph-hdr"><div class="ph-num '+ph.nc+'">'+ph.n+'</div>';
+    h+='<div><div class="ph-title">'+ph.label+'</div><div class="ph-when">'+ph.when+'</div></div></div>';
+    ph.ids.forEach(function(id){
+      var s=SUPPS.find(function(x){return x.id===id;});if(!s)return;
+      var cc={good:'pc-good',adj:'pc-adj',miss:'pc-miss',miss2:'pc-p2'}[s.status];
+      var sc={good:'ps-good',adj:'ps-adj',miss:'ps-miss',miss2:'ps-p2'}[s.status];
+      var sl={good:'✓ Current',adj:'↑ Adjust',miss:'⚑ Add Now',miss2:'○ Phase 2'}[s.status];
+      var tm=s.timing.replace('wake','Wake (empty)').replace('breakfast','Breakfast + fat').replace('lunch','Lunch').replace('dinner','Dinner').replace('bedtime','Bedtime');
+      h+='<div class="pc '+cc+'"><div class="pc-top"><div class="pc-name">'+s.name+'</div><span class="pc-stat '+sc+'">'+sl+'</span></div>';
+      h+='<div class="pc-dose">'+s.dose+'</div><div class="pc-tm">'+tm+' · '+s.brand+'</div>';
+      h+='<div class="pc-note">'+s.note+'</div></div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('protocol-content').innerHTML=h;
+}
+
+// ── CYCLE ──
+function setFlow(btn){document.querySelectorAll('.flow-btn').forEach(function(b){b.classList.remove('sel');});btn.classList.add('sel');selectedFlow=btn.dataset.flow;}
+
+function toggleBdForm(){
+  var f=document.getElementById('bd-form');
+  f.classList.toggle('vis');
+  if(f.classList.contains('vis')){
+    var t=todayKey();
+    document.getElementById('bd-start').value=t;
+    document.getElementById('bd-end').value=t;
+  }
+}
+
+async function addPastPeriod(){
+  var start=document.getElementById('bd-start').value;
+  var end=document.getElementById('bd-end').value;
+  if(!start||!end){alert('Please enter both a start and end date.');return;}
+  if(end<start){alert('End date cannot be before start date.');return;}
+  var flow=document.getElementById('bd-flow').value;
+  var notes=document.getElementById('bd-notes').value;
+  var conflict=allCycles.some(function(c){
+    var ce=c.end||todayKey();
+    return !(end<c.start||start>ce);
+  });
+  if(conflict&&!confirm('This date range overlaps with an existing cycle entry. Add it anyway?'))return;
+  showSync('saving');
+  var res=await db.from('cycle_logs').insert({start_date:start,end_date:end,flow:flow,notes:notes||''}).select().single();
+  if(res.error){showSync('error');console.error(res.error);return;}
+  allCycles.push({id:res.data.id,start:start,end:end,flow:flow,notes:notes});
+  allCycles.sort(function(a,b){return a.start.localeCompare(b.start);});
+  document.getElementById('bd-notes').value='';
+  document.getElementById('bd-form').classList.remove('vis');
+  showSync('saved');
+  renderCycle();
+}
+async function startPeriod(){
+  var today=todayKey();
+  if(allCycles.length>0&&!allCycles[allCycles.length-1].end){alert('Current period is still active. Please tap End Period first.');return;}
+  var notes=document.getElementById('cycle-notes').value;
+  showSync('saving');
+  var res=await db.from('cycle_logs').insert({start_date:today,end_date:null,flow:selectedFlow,notes:notes||''}).select().single();
+  if(res.error){showSync('error');console.error(res.error);return;}
+  allCycles.push({id:res.data.id,start:today,end:null,flow:selectedFlow,notes:notes});
+  document.getElementById('cycle-notes').value='';
+  showSync('saved');
+  renderCycle();
+}
+async function endPeriod(){
+  if(!allCycles.length||allCycles[allCycles.length-1].end)return;
+  var last=allCycles[allCycles.length-1];var today=todayKey();
+  showSync('saving');
+  var res=await db.from('cycle_logs').update({end_date:today}).eq('id',last.id);
+  if(res.error){showSync('error');console.error(res.error);return;}
+  last.end=today;showSync('saved');renderCycle();
+}
+async function cancelLast(){
+  if(!allCycles.length)return;
+  if(!confirm('Remove the last cycle entry?'))return;
+  var last=allCycles[allCycles.length-1];
+  showSync('saving');
+  var res=await db.from('cycle_logs').delete().eq('id',last.id);
+  if(res.error){showSync('error');console.error(res.error);return;}
+  allCycles.pop();showSync('saved');renderCycle();
+}
+function getCyclePhase(d,l){var len=l||28;if(d<=5)return 'Menstrual phase';if(d<=Math.round(len*0.46))return 'Follicular phase';if(d<=Math.round(len*0.56))return 'Ovulation window';if(d<=len)return 'Luteal phase';return 'Late cycle — may be irregular';}
+function renderCycle(){
+  var cycles=allCycles;var today=todayKey();
+  var isActive=cycles.length>0&&!cycles[cycles.length-1].end;
+  var hasCycles=cycles.length>0;
+  var banner=document.getElementById('cycle-banner');
+  if(!hasCycles){
+    banner.className='cycle-banner cb-none';
+    banner.innerHTML='<span class="phase-name">No cycles logged yet</span><span class="phase-detail">Start tracking below</span>';
+  } else {
+    var last=cycles[cycles.length-1];
+    var dayNum=daysBetween(last.start,today)+1;
+    var avgLen=null;
+    if(cycles.length>=2){
+      var lens=[];for(var i=1;i<cycles.length;i++)lens.push(daysBetween(cycles[i-1].start,cycles[i].start));
+      avgLen=Math.round(lens.reduce(function(a,b){return a+b;},0)/lens.length);
+    }
+    if(isActive){
+      banner.className='cycle-banner cb-active';
+      banner.innerHTML='<span class="phase-name">Period Active — Day '+dayNum+'</span><span class="phase-detail">Flow: '+last.flow+(avgLen?' · Avg cycle '+avgLen+' days':'')+'</span>';
+    } else {
+      banner.className='cycle-banner cb-between';
+      banner.innerHTML='<span class="phase-name">Cycle Day '+dayNum+'</span><span class="phase-detail">'+getCyclePhase(dayNum,avgLen)+(avgLen?' · Avg cycle '+avgLen+' days':'')+'</span>';
+    }
+  }
+  document.getElementById('btn-end').style.display=isActive?'inline-flex':'none';
+  document.getElementById('btn-cancel').style.display=hasCycles?'inline-flex':'none';
+  document.getElementById('btn-start').disabled=isActive;
+  document.getElementById('btn-start').textContent=isActive?'Period Active — End First':'Start Period — Day 1';
+  var periodSet={};
+  cycles.forEach(function(c){
+    if(!c.start)return;
+    var s=parseDate(c.start);var e=c.end?parseDate(c.end):new Date();var d=new Date(s);
+    while(d<=e){var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());periodSet[k]=c.flow==='spotting'?'spot':'full';d.setDate(d.getDate()+1);}
+  });
+  var calH='';var prevMonth=-1;
+  for(var ci=90;ci>=0;ci--){
+    var dd=new Date();dd.setDate(dd.getDate()-ci);
+    var k=dd.getFullYear()+'-'+pad(dd.getMonth()+1)+'-'+pad(dd.getDate());
+    var pType=periodSet[k];var cls='cday';
+    if(pType==='full')cls+=' cday-p';else if(pType==='spot')cls+=' cday-spot';
+    if(k===today)cls+=' cday-today';
+    var mAttr='';
+    if(dd.getMonth()!==prevMonth){cls+=' cday-monthstart';mAttr=' data-mon="'+MONTHS[dd.getMonth()]+'"';prevMonth=dd.getMonth();}
+    calH+='<div class="'+cls+'"'+mAttr+' title="'+fmtShort(k)+'">'+dd.getDate()+'</div>';
+  }
+  document.getElementById('cycle-cal').innerHTML=calH;
+  var avgLen2=null,avgPer=null;
+  if(cycles.length>=2){var cL=[];for(var cj=1;cj<cycles.length;cj++)cL.push(daysBetween(cycles[cj-1].start,cycles[cj].start));avgLen2=Math.round(cL.reduce(function(a,b){return a+b;},0)/cL.length);}
+  var withEnd=cycles.filter(function(c){return c.end;});
+  if(withEnd.length){var pL=withEnd.map(function(c){return daysBetween(c.start,c.end)+1;});avgPer=Math.round(pL.reduce(function(a,b){return a+b;},0)/pL.length);}
+  document.getElementById('cycle-stats').innerHTML=
+    '<div class="cstat"><div class="cstat-num">'+(avgLen2||'—')+'</div><div class="cstat-lbl">Avg cycle days</div></div>'+
+    '<div class="cstat"><div class="cstat-num">'+(avgPer?avgPer+'d':'—')+'</div><div class="cstat-lbl">Avg period length</div></div>'+
+    '<div class="cstat"><div class="cstat-num">'+cycles.length+'</div><div class="cstat-lbl">Cycles logged</div></div>';
+  var histH='';
+  if(!cycles.length){histH='<div class="empty-state">No cycles logged yet. Tap Start Period — Day 1 when your period begins.</div>';}
+  else{
+    cycles.slice().reverse().slice(0,8).forEach(function(c,idx){
+      var dur=c.end?(daysBetween(c.start,c.end)+1)+' days':'ongoing';
+      var cycleStr='';var origIdx=cycles.length-1-idx;
+      if(origIdx>0)cycleStr=' · '+daysBetween(cycles[origIdx-1].start,c.start)+'-day cycle';
+      histH+='<div class="log-entry"><div class="le-date">'+fmtShort(c.start)+(c.end?' — '+fmtShort(c.end):' — ongoing')+'</div>';
+      histH+='<div class="le-row"><span class="le-sym">Period: '+dur+' · '+(c.flow||'unknown')+' flow'+cycleStr+'</span></div>';
+      if(c.notes)histH+='<div class="le-notes">"'+c.notes+'"</div>';
+      histH+='</div>';
+    });
+  }
+  document.getElementById('cycle-hist').innerHTML=histH;
+}
+
+// ── FOOD ──
+function renderNutrientCoverage(date){
+  var log=allLogs[date]||{f:{}};var fc=log.f||{};
+  var ncH='';
+  NUTRIENT_MAP.forEach(function(n){
+    var covered=n.foods.some(function(fid){return fc[fid];});
+    ncH+='<div class="nc-pill'+(covered?' nc-on':'')+'"><div class="nc-lbl">'+n.label+(covered?' ✓':'')+'</div><div class="nc-gene">'+n.gene+'</div></div>';
+  });
+  document.getElementById('nc-grid').innerHTML=ncH;
+}
+
+function renderFood(){
+  var today=todayKey();
+  var log=allLogs[today]||{f:{},fn:''};
+  var fc=log.f||{};
+  renderNutrientCoverage(today);
+  var groups=[
+    {key:'daily',el:'food-daily'},
+    {key:'weekly',el:'food-weekly'},
+    {key:'organ',el:'food-organ'},
+    {key:'therapeutic',el:'food-therapeutic'}
+  ];
+  groups.forEach(function(g){
+    var foods=FOODS.filter(function(f){return f.grp===g.key;});
+    var h='';
+    foods.forEach(function(f){
+      var chk=fc[f.id]?'done':'';
+      var nutH='';
+      f.nuts.forEach(function(n){nutH+='<span class="f-nut">'+n+'</span>';});
+      h+='<div class="f-row '+chk+'" data-id="'+f.id+'" onclick="togFood(this)">';
+      h+='<div class="f-chk">'+(chk?'✓':'')+'</div>';
+      h+='<div class="f-body">';
+      h+='<div class="f-top"><span class="f-name">'+f.label+'</span><span class="f-qty">'+f.qty+'</span></div>';
+      h+='<div class="f-meta"><span class="f-freq">'+f.target+'</span>'+nutH+'</div>';
+      h+='<div class="f-note">'+f.note+'</div>';
+      h+='</div></div>';
+    });
+    document.getElementById(g.el).innerHTML=h;
+  });
+  document.getElementById('food-notes-ta').value=log.fn||'';
+}
+
+function togFood(el){
+  var id=el.dataset.id;var t=ensureDay();
+  if(!allLogs[t].f)allLogs[t].f={};
+  allLogs[t].f[id]=!allLogs[t].f[id];
+  var box=el.querySelector('.f-chk');
+  if(allLogs[t].f[id]){el.classList.add('done');box.textContent='✓';}
+  else{el.classList.remove('done');box.textContent='';}
+  scheduleSave(t);
+  renderNutrientCoverage(t);
+}
+
+function saveFoodNotes(){
+  var t=ensureDay();
+  allLogs[t].fn=document.getElementById('food-notes-ta').value;
+  scheduleSave(t);
+  var ok=document.getElementById('food-save-ok');
+  ok.style.opacity='1';setTimeout(function(){ok.style.opacity='0';},2500);
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  var dates=Object.keys(allLogs).sort();
+  document.getElementById('s-total').textContent=dates.length;
+  function calcStreak(fn){
+    var streak=0;var d=new Date();
+    for(var i=0;i<365;i++){
+      var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      var log=allLogs[k];
+      if(log&&fn(log)){streak++;d.setDate(d.getDate()-1);}else if(i===0){d.setDate(d.getDate()-1);}else break;
+    }
+    return streak;
+  }
+  document.getElementById('s-supp').textContent=calcStreak(function(l){return Object.values(l.s||{}).some(Boolean);});
+  document.getElementById('s-hab').textContent=calcStreak(function(l){return Object.values(l.h||{}).some(Boolean);});
+  document.getElementById('s-food').textContent=calcStreak(function(l){return Object.values(l.f||{}).some(Boolean);});
+  function avgSym(id){var vals=dates.map(function(d){return allLogs[d].sym?allLogs[d].sym[id]:undefined;}).filter(function(v){return v!==undefined;});return vals.length?(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1):'—';}
+  document.getElementById('s-energy').textContent=avgSym('energy');
+  document.getElementById('s-mood').textContent=avgSym('mood');
+  document.getElementById('s-sleep').textContent=avgSym('sleep');
+  document.getElementById('cal-labels').innerHTML=['M','T','W','T','F','S','S'].map(function(d){return '<div class="cal-label">'+d+'</div>';}).join('');
+  var today2=todayKey();var calH='';
+  for(var i=34;i>=0;i--){
+    var d2=new Date();d2.setDate(d2.getDate()-i);
+    var k=d2.getFullYear()+'-'+pad(d2.getMonth()+1)+'-'+pad(d2.getDate());
+    calH+='<div class="cal-day '+(allLogs[k]?'has-log':'')+' '+(k===today2?'cal-today':'')+'" title="'+fmtShort(k)+'">'+d2.getDate()+'</div>';
+  }
+  document.getElementById('cal-grid').innerHTML=calH;
+  if(symChart){symChart.destroy();symChart=null;}
+  var tDates=dates.slice(-14);
+  if(tDates.length>=2){
+    var symCtx=document.getElementById('sym-chart').getContext('2d');
+    function mkDs(sym,color,label){return{label:label,data:tDates.map(function(d){var l=allLogs[d];return l&&l.sym?l.sym[sym]:null;}),borderColor:color,backgroundColor:color,pointRadius:4,tension:0.3,fill:false,borderWidth:1.5};}
+    symChart=new Chart(symCtx,{
+      type:'line',
+      data:{labels:tDates.map(function(d){var dt=parseDate(d);return dt.getDate()+' '+MONTHS[dt.getMonth()];}),
+        datasets:[mkDs('energy','#4dc9a8','Energy'),mkDs('mood','#c97090','Mood'),mkDs('sleep','#5fa0d4','Sleep'),mkDs('hf','#c9a043','Hot flashes')]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true,labels:{color:'#5a4d70',font:{size:10},boxWidth:10,padding:12}},
+          tooltip:{backgroundColor:'#1a1522',borderColor:'#332548',borderWidth:1,titleColor:'#c9a043',bodyColor:'#c4bcd0'}},
+        scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a4d70',font:{size:10}}},
+          y:{min:0,max:5,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a4d70',font:{size:10},stepSize:1}}}}
+    });
+  }
+  var logH='';var recent=dates.slice().reverse().slice(0,12);
+  if(!recent.length){
+    logH='<div class="empty-state">No entries yet. Complete your first check-in on the <strong style="color:var(--rose)">Today</strong> tab to begin.</div>';
+  } else {
+    recent.forEach(function(date){
+      var log=allLogs[date];
+      var sc=Object.values(log.s||{}).filter(Boolean).length;
+      var hc=Object.values(log.h||{}).filter(Boolean).length;
+      var fc=Object.values(log.f||{}).filter(Boolean).length;
+      var sym=log.sym||{};
+      var symStr=SYMPTOMS.map(function(s){return sym[s.id]!==undefined?s.label.split(' ')[0]+' '+sym[s.id]:null;}).filter(Boolean).join(' · ');
+      logH+='<div class="log-entry"><div class="le-date">'+fmtShort(date)+'</div>';
+      logH+='<div class="le-row">';
+      logH+='<span class="le-hab">Supps '+sc+'/'+SUPPS.length+'</span>';
+      logH+='<span class="le-food">Food '+fc+'/'+FOODS.length+'</span>';
+      logH+='<span class="le-hab">Habits '+hc+'/'+HABITS.length+'</span>';
+      logH+='</div>';
+      if(symStr)logH+='<div class="le-row" style="margin-top:2px"><span class="le-sym">'+symStr+'</span></div>';
+      if(log.n)logH+='<div class="le-notes">"'+log.n.slice(0,120)+(log.n.length>120?'…':'')+'</div>';
+      logH+='</div>';
+    });
+  }
+  document.getElementById('log-list').innerHTML=logH;
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',async function(){
+  db=supabase.createClient(
+    'https://mebmibuoswmdecwnactn.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lYm1pYnVvc3dtZGVjd25hY3RuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0NTk4NTEsImV4cCI6MjA5MjAzNTg1MX0.9jMoCPMcNdxIPen7O-f_cEa_kmwKrPVkroa-GOrfKnk'
+  );
+  showSync('loading');
+  var dot=document.getElementById('load-dot');
+  var dotTimer=setInterval(function(){dot.textContent=dot.textContent.length>=9?'·':'··'+(dot.textContent.length<6?'·':'··');},400);
+  try{
+    await Promise.all([loadDailyLogs(),loadCycles(),loadBloodResults()]);
+    showSync('');
+  }catch(e){
+    console.error('Init error:',e);showSync('error');
+  }
+  clearInterval(dotTimer);
+  var overlay=document.getElementById('loading-overlay');
+  if(overlay)overlay.remove();
+  renderToday();renderPills();renderProtocol();
+});
+</script>
+</body>
+</html>
